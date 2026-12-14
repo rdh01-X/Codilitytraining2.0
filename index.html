@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code practice room</title>
+<meta name="claude:search" content="A coding assessment practice site for job candidates. Pick a test, write JavaScript, TypeScript, Python, Java, C# or C++, run examples, submit for a correctness and speed score, and follow step-by-step walkthroughs. Includes a timed mock mode.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#16233b;--mute:#53627c;--line:#cbd5e3;--go:#2447c6;--on:#fff;--mark:#ffe36e;--ok:#146c43;--no:#b3261e;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101827;--card:#192338;--ink:#e8eefb;--mute:#a3b1cc;--line:#33415e;--go:#93abff;--on:#101827;--mark:#5c4d00;--ok:#6fd6a3;--no:#ff9d94;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101827;--card:#192338;--ink:#e8eefb;--mute:#a3b1cc;--line:#33415e;--go:#93abff;--on:#101827;--mark:#5c4d00;--ok:#6fd6a3;--no:#ff9d94;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0 0 8px}
+h1{font-size:2rem}h2{margin-top:28px;font-size:1.35rem}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--go);color:var(--on);border-color:var(--go)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.task{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+.mute{color:var(--mute)}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:850px){.split{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+pre,textarea,code{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:6px;margin:8px 0}
+textarea{width:100%;height:340px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre;tab-size:4}
+.step{background:var(--mark);border-radius:6px;padding:10px 14px;margin-top:10px}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+#clock{font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.3.3/typescript.min.js"></script>
+<script>
+const rnd=(n,m)=>Array.from({length:n},()=>Math.floor(Math.random()*m));
+const T=[
+{id:'streak',set:0,name:'Longest streak',idea:'Single pass through a list',args:'A',
+text:'Given a list A of integers, return the length of the longest run of the same value side by side. An empty list returns 0.',
+ex:[[[1,1,2,2,2,3]],[[5,4,3]]],hid:[[[]],[[7]],[[2,2,2,2]],[[1,2,1,1]],[[-1,-1,0]]],big:n=>[rnd(n,2)],
+ref:A=>{let b=0,c=0;A.forEach((x,i)=>{c=i&&x===A[i-1]?c+1:1;b=Math.max(b,c)});return b},
+walk:['Restate it: you are counting neighbours that match, not how often a value appears overall.','Keep two numbers as you walk the list: the current run and the best run so far.','Check the edges: empty list, one item, and a longest run that finishes at the very end.'],
+js:`function solution(A) {
+  let best = 0, run = 0;
+  for (let i = 0; i < A.length; i++) {
+    run = (i > 0 && A[i] === A[i-1]) ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+  return best;
+}`,py:`def solution(A):
+    best = run = 0
+    for i in range(len(A)):
+        run = run + 1 if i > 0 and A[i] == A[i-1] else 1
+        best = max(best, run)
+    return best`,big_o:'O(N) time, O(1) space'},
+{id:'ticket',set:0,name:'Missing ticket',idea:'Using a sum or a set',args:'A',
+text:'A list A holds different numbers from 1 to N+1, where N is the length of A. Exactly one number is missing. Return it.',
+ex:[[[2,3,1,5]],[[1,2,3]]],hid:[[[]],[[1]],[[2]],[[3,1]]],big:n=>[Array.from({length:n},(_,i)=>i+2).reverse()],
+ref:A=>{const n=A.length+1;return n*(n+1)/2-A.reduce((a,b)=>a+b,0)},
+walk:['Searching the list once for every possible number works, but it is too slow for large lists.','You know what the numbers 1 to N+1 should add up to.','Subtract the real total from the expected total. An empty list should give 1.'],
+js:`function solution(A) {
+  const n = A.length + 1;
+  let total = n * (n + 1) / 2;
+  for (const x of A) total -= x;
+  return total;
+}`,py:`def solution(A):
+    n = len(A) + 1
+    return n * (n + 1) // 2 - sum(A)`,big_o:'O(N) time, O(1) space'},
+{id:'pairs',set:1,name:'Pairs to a target',idea:'Hash maps',args:'A, K',
+text:'Count the pairs of positions (i, j), with i < j, where A[i] + A[j] equals K.',
+ex:[[[1,5,3,3,3],6],[[1,2,3],7]],hid:[[[],0],[[3],6],[[2,2,2],4],[[-1,1,0,0],0]],big:n=>[rnd(n,100),99],
+ref:(A,K)=>{const m=new Map;let c=0;for(const x of A){c+=m.get(K-x)||0;m.set(x,(m.get(x)||0)+1)}return c},
+walk:['Two nested loops give the right answer but take O(N²). The speed test will catch that.','For each number x, ask how many earlier numbers equal K − x.','Store counts in a map (a dictionary in Python). Count first, then add x, so it never pairs with itself.'],
+js:`function solution(A, K) {
+  const seen = new Map();
+  let count = 0;
+  for (const x of A) {
+    count += seen.get(K - x) || 0;
+    seen.set(x, (seen.get(x) || 0) + 1);
+  }
+  return count;
+}`,py:`def solution(A, K):
+    seen = {}
+    count = 0
+    for x in A:
+        count += seen.get(K - x, 0)
+        seen[x] = seen.get(x, 0) + 1
+    return count`,big_o:'O(N) time, O(N) space'},
+{id:'brackets',set:1,name:'Balanced brackets',idea:'Stacks',args:'S',
+text:'S contains only the characters ()[]{}. Return 1 if every bracket is closed in the right order, otherwise 0.',
+ex:[['{[()]}'],['([)]']],hid:[[''],['('],[')('],['()[]{}'],['(()']],big:n=>['('.repeat(n/2)+')'.repeat(n/2)],
+ref:S=>{const s=[],p={')':'(',']':'[','}':'{'};for(const c of S){if(!p[c])s.push(c);else if(s.pop()!==p[c])return 0}return s.length?0:1},
+walk:['The most recently opened bracket must be closed first. That is a stack.','Push opening brackets. On a closing bracket, pop and check it matches.','At the end the stack must be empty, or something was left open.'],
+js:`function solution(S) {
+  const stack = [], pair = {')':'(', ']':'[', '}':'{'};
+  for (const c of S) {
+    if (!pair[c]) stack.push(c);
+    else if (stack.pop() !== pair[c]) return 0;
+  }
+  return stack.length === 0 ? 1 : 0;
+}`,py:`def solution(S):
+    stack = []
+    pair = {')': '(', ']': '[', '}': '{'}
+    for c in S:
+        if c not in pair:
+            stack.append(c)
+        elif not stack or stack.pop() != pair[c]:
+            return 0
+    return 0 if stack else 1`,big_o:'O(N) time, O(N) space'},
+{id:'profit',set:2,name:'Best trade',idea:'Tracking a running minimum',args:'A',
+text:'A[i] is a share price on day i. Buy once, then sell on a later day. Return the largest profit, or 0 if none is possible.',
+ex:[[[7,1,5,3,6,4]],[[9,7,4]]],hid:[[[]],[[5]],[[1,2]],[[3,8,1,4]]],big:n=>[rnd(n,100000)],
+ref:A=>{let lo=Infinity,b=0;for(const x of A){lo=Math.min(lo,x);b=Math.max(b,x-lo)}return b},
+walk:['Comparing every buy day with every sell day is O(N²).','If you sell today, the best buy was the cheapest price seen so far.','Update the cheapest price, then the best profit, in one pass.'],
+js:`function solution(A) {
+  let low = Infinity, best = 0;
+  for (const price of A) {
+    low = Math.min(low, price);
+    best = Math.max(best, price - low);
+  }
+  return best;
+}`,py:`def solution(A):
+    low, best = None, 0
+    for price in A:
+        if low is None or price < low:
+            low = price
+        best = max(best, price - low)
+    return best`,big_o:'O(N) time, O(1) space'},
+{id:'window',set:2,name:'Busiest window',idea:'Sliding window',args:'A, K',
+text:'Return the largest total of K items in a row in A. K is at least 1 and no more than the length of A.',
+ex:[[[2,1,5,1,3,2],3],[[4,4,4],1]],hid:[[[5],1],[[-3,-1,-2],2],[[1,2,3],3],[[9,0,0,9],2]],big:n=>[rnd(n,100),n/2],
+ref:(A,K)=>{let s=0,b=-Infinity;A.forEach((x,i)=>{s+=x;if(i>=K)s-=A[i-K];if(i>=K-1)b=Math.max(b,s)});return b},
+walk:['Adding up K items again for every start position repeats almost all the work.','Keep one total. Add the item entering the window and subtract the one leaving.','Do not start the best at 0: every value could be negative.'],
+js:`function solution(A, K) {
+  let sum = 0;
+  for (let i = 0; i < K; i++) sum += A[i];
+  let best = sum;
+  for (let i = K; i < A.length; i++) {
+    sum += A[i] - A[i-K];
+    best = Math.max(best, sum);
+  }
+  return best;
+}`,py:`def solution(A, K):
+    total = sum(A[:K])
+    best = total
+    for i in range(K, len(A)):
+        total += A[i] - A[i-K]
+        best = max(best, total)
+    return best`,big_o:'O(N) time, O(1) space'},
+{id:'second',set:3,name:'Second largest',idea:'Tracking two values',args:'A',
+text:'Return the second largest different value in A, or -1 if there is none. All values are 0 or more.',
+ex:[[[3,9,9,4]],[[5,5]]],hid:[[[]],[[1]],[[0,1]],[[8,7,6]]],big:n=>[rnd(n,1000000)],
+ref:A=>{const u=[...new Set(A)].sort((a,b)=>b-a);return u.length>1?u[1]:-1},
+walk:['Repeated values count once.','Keep the largest and second largest as you pass through the list.','A new largest pushes the old one down to second.'],
+js:`function solution(A) {
+  let a = -1, b = -1;
+  for (const x of A) {
+    if (x > a) { b = a; a = x; }
+    else if (x < a && x > b) b = x;
+  }
+  return b;
+}`,py:`def solution(A):
+    a = b = -1
+    for x in A:
+        if x > a:
+            a, b = x, a
+        elif b < x < a:
+            b = x
+    return b`,big_o:'O(N) time, O(1) space'},
+{id:'anagram',set:3,name:'Anagram check',idea:'Counting characters',args:'S, T',
+text:'Return 1 if T uses exactly the same letters as S, the same number of times, otherwise 0. Both use lowercase a to z.',
+ex:[['listen','silent'],['aab','abb']],hid:[['',''],['a',''],['abc','abd'],['zz','zz']],big:n=>['ab'.repeat(n/2),'ba'.repeat(n/2)],
+ref:(S,T)=>[...S].sort().join('')===[...T].sort().join('')?1:0,
+walk:['Different lengths can never match.','Count each letter in S.','Take away one for each letter in T. A count below zero means no match.'],
+js:`function solution(S, T) {
+  if (S.length !== T.length) return 0;
+  const n = {};
+  for (const c of S) n[c] = (n[c] || 0) + 1;
+  for (const c of T) {
+    if (!n[c]) return 0;
+    n[c]--;
+  }
+  return 1;
+}`,py:`def solution(S, T):
+    if len(S) != len(T):
+        return 0
+    n = {}
+    for c in S:
+        n[c] = n.get(c, 0) + 1
+    for c in T:
+        if not n.get(c):
+            return 0
+        n[c] -= 1
+    return 1`,big_o:'O(N) time, O(1) space'},
+{id:'stairs',set:4,name:'Climbing stairs',idea:'Dynamic programming',args:'N',
+text:'You climb 1 or 2 steps at a time. How many different ways are there to climb N steps (N is at least 1)? Return the answer modulo 10007.',
+ex:[[3],[5]],hid:[[1],[2],[10],[30]],big:n=>[n],
+ref:N=>{let a=1,b=1;for(let i=1;i<N;i++)[a,b]=[b,(a+b)%10007];return b},
+walk:['The last move is either 1 step or 2.','So ways(N) = ways(N-1) + ways(N-2).','Plain recursion repeats work. Loop upwards, keeping the last two values, and apply the modulo each time.'],
+js:`function solution(N) {
+  let a = 1, b = 1;
+  for (let i = 1; i < N; i++) {
+    [a, b] = [b, (a + b) % 10007];
+  }
+  return b;
+}`,py:`def solution(N):
+    a = b = 1
+    for i in range(1, N):
+        a, b = b, (a + b) % 10007
+    return b`,big_o:'O(N) time, O(1) space'},
+{id:'split',set:4,name:'Balance point',idea:'Running totals',args:'A',
+text:'Split A (at least 2 items) into a non-empty left part and right part. Return the smallest possible difference between their totals.',
+ex:[[[3,1,2,4,3]],[[5,5]]],hid:[[[1,9]],[[-2,2]],[[1,1,1]],[[10,-10,10]]],big:n=>[rnd(n,100)],
+ref:A=>{let l=0,r=A.reduce((a,b)=>a+b,0),m=Infinity;for(let i=0;i<A.length-1;i++){l+=A[i];r-=A[i];m=Math.min(m,Math.abs(l-r))}return m},
+walk:['Adding up both sides at every split is O(N²).','Find the overall total once.','Move items into the left total one at a time. The right side is the total minus the left.'],
+js:`function solution(A) {
+  const total = A.reduce((s, x) => s + x, 0);
+  let left = 0, best = Infinity;
+  for (let i = 0; i < A.length - 1; i++) {
+    left += A[i];
+    best = Math.min(best, Math.abs(total - 2 * left));
+  }
+  return best;
+}`,py:`def solution(A):
+    total = sum(A)
+    left = 0
+    best = None
+    for x in A[:-1]:
+        left += x
+        d = abs(total - 2 * left)
+        if best is None or d < best:
+            best = d
+    return best`,big_o:'O(N) time, O(1) space'}];
+const SETS=[['Test 1: warm-up',20],['Test 2: core skills',30],['Test 3: stretch',35],['Test 4: strings and values',30],['Test 5: efficiency',35]];
+
+const C={};
+const add=(id,types,java,cs,cpp)=>C[id]={types,java,cs,cpp};
+const f=(sig,body)=>`${sig} {\n${body}\n}`;
+const three=(id,types,j,c,p,jb,cb,pb)=>add(id,types,f(j,jb),f(c,cb),f(p,pb));
+three('streak','A: number[]','static int solution(int[] A)','static int Solution(int[] A)','int solution(vector<int>& A)',
+...Array(3).fill(0).map((_,k)=>`  int best = 0, run = 0;\n  for (int i = 0; i < A.${['length','Length','size()'][k]}; i++) {\n    run = (i > 0 && A[i] == A[i-1]) ? run + 1 : 1;\n    best = ${['Math.max','Math.Max','max'][k]}(best, run);\n  }\n  return best;`));
+three('ticket','A: number[]','static int solution(int[] A)','static int Solution(int[] A)','int solution(vector<int>& A)',
+...['A.length','A.Length','(long) A.size()'].map((n,k)=>`  long n = ${n} + 1;\n  long total = n * (n + 1) / 2;\n  for (int x : A) total -= x;\n  return (int) total;`.replace('for (int x : A)',k===1?'foreach (int x in A)':'for (int x : A)')));
+three('pairs','A: number[], K: number','static int solution(int[] A, int K)','static int Solution(int[] A, int K)','int solution(vector<int>& A, int K)',
+`  var seen = new HashMap<Integer,Integer>();\n  int count = 0;\n  for (int x : A) {\n    count += seen.getOrDefault(K - x, 0);\n    seen.merge(x, 1, Integer::sum);\n  }\n  return count;`,
+`  var seen = new Dictionary<int,int>();\n  int count = 0;\n  foreach (int x in A) {\n    count += seen.GetValueOrDefault(K - x);\n    seen[x] = seen.GetValueOrDefault(x) + 1;\n  }\n  return count;`,
+`  unordered_map<int,int> seen;\n  int count = 0;\n  for (int x : A) {\n    count += seen[K - x];\n    seen[x]++;\n  }\n  return count;`);
+const br=(decl,len,push,top,pop,empty)=>`  ${decl}\n  for (int i = 0; i < ${len}; i++) {\n    char c = S[i];\n    if (c=='(' || c=='[' || c=='{') st.${push}(c);\n    else {\n      char want = c==')' ? '(' : c==']' ? '[' : '{';\n      if (${empty} || st.${top} != want) return 0;\n      st.${pop};\n    }\n  }\n  return ${empty} ? 1 : 0;`;
+three('brackets','S: string','static int solution(String s)','static int Solution(string S)','int solution(const string& S)',
+br('var S = s.toCharArray(); var st = new ArrayDeque<Character>();','S.length','push','peek()','pop()','st.isEmpty()'),
+br('var st = new Stack<char>();','S.Length','Push','Peek()','Pop()','st.Count == 0'),
+br('stack<char> st;','S.size()','push','top()','pop()','st.empty()'));
+three('profit','A: number[]','static int solution(int[] A)','static int Solution(int[] A)','int solution(vector<int>& A)',
+...[['int x : A','Math.min','Math.max','Integer.MAX_VALUE','for'],['int x in A','Math.Min','Math.Max','int.MaxValue','foreach'],['int x : A','min','max','INT_MAX','for']].map(([it,mn,mx,top,kw])=>`  int low = ${top}, best = 0;\n  ${kw} (${it}) {\n    low = ${mn}(low, x);\n    best = ${mx}(best, x - low);\n  }\n  return best;`));
+three('window','A: number[], K: number','static int solution(int[] A, int K)','static int Solution(int[] A, int K)','int solution(vector<int>& A, int K)',
+...[['A.length','Math.max'],['A.Length','Math.Max'],['A.size()','max']].map(([n,mx])=>`  int sum = 0;\n  for (int i = 0; i < K; i++) sum += A[i];\n  int best = sum;\n  for (int i = K; i < ${n}; i++) {\n    sum += A[i] - A[i-K];\n    best = ${mx}(best, sum);\n  }\n  return best;`));
+three('second','A: number[]','static int solution(int[] A)','static int Solution(int[] A)','int solution(vector<int>& A)',
+...['for (int x : A)','foreach (int x in A)','for (int x : A)'].map(l=>`  int a = -1, b = -1;\n  ${l} {\n    if (x > a) { b = a; a = x; }\n    else if (x < a && x > b) b = x;\n  }\n  return b;`));
+const an=(len,it)=>`  if (S.${len} != T.${len}) return 0;\n  int[] n = new int[26];\n  ${it('S')} n[c - 'a']++;\n  ${it('T')} if (--n[c - 'a'] < 0) return 0;\n  return 1;`;
+three('anagram','S: string, T: string','static int solution(String S, String T)','static int Solution(string S, string T)','int solution(const string& S, const string& T)',
+an('length()',v=>`for (char c : ${v}.toCharArray())`),an('Length',v=>`foreach (char c in ${v})`),
+`  if (S.size() != T.size()) return 0;\n  int n[26] = {0};\n  for (char c : S) n[c - 'a']++;\n  for (char c : T) if (--n[c - 'a'] < 0) return 0;\n  return 1;`);
+const st=`  int a = 1, b = 1;\n  for (int i = 1; i < N; i++) {\n    int next = (a + b) % 10007;\n    a = b;\n    b = next;\n  }\n  return b;`;
+three('stairs','N: number','static int solution(int N)','static int Solution(int N)','int solution(int N)',st,st,st);
+three('split','A: number[]','static int solution(int[] A)','static int Solution(int[] A)','int solution(vector<int>& A)',
+...[['A.length','Math.min','Math.abs','for (int x : A)','Integer.MAX_VALUE'],['A.Length','Math.Min','Math.Abs','foreach (int x in A)','int.MaxValue'],['A.size()','min','abs','for (int x : A)','INT_MAX']].map(([n,mn,ab,l,top])=>`  int total = 0, left = 0, best = ${top};\n  ${l} total += x;\n  for (int i = 0; i < ${n} - 1; i++) {\n    left += A[i];\n    best = ${mn}(best, ${ab}(total - 2 * left));\n  }\n  return best;`));
+T.forEach(t=>{Object.assign(t,C[t.id]);t.ts=t.js.replace(`solution(${t.args})`,`solution(${t.types}): number`)});
+const manual=()=>['java','cs','cpp'].includes(lang);
+
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem('cpr-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('cpr-'+k,v)}catch(e){}}};
+let lang='js',cur,mock=null,step=0,timer;
+const starter=t=>lang!=='js'&&lang!=='py'?`${t[lang].split('\n')[0]}\n    // write your answer here\n}`:lang==='js'?`function solution(${t.args}) {\n  // write your answer here\n}`:`def solution(${t.args}):\n    # write your answer here\n    pass`;
+
+function home(){
+ clearInterval(timer);mock=null;
+ $('#app').innerHTML=`<h1>Code practice room</h1><p>Get used to a timed coding assessment before the real one. Learn each task with a walkthrough, then sit a mock test with no help.</p>`+
+ SETS.map((s,n)=>`<h2>${s[0]}</h2><p><button class="main" data-mock="${n}">Start ${s[1]}-minute mock</button></p>`+
+ T.filter(t=>t.set===n).map(t=>{const sc=store.get('score-'+t.id);return `<div class="task"><div><b>${t.name}</b><div class="mute">${t.idea}${sc?`. Best score ${sc}%`:''}</div></div><button data-open="${t.id}">Practise</button></div>`}).join('')).join('');
+ scrollTo(0,0);
+}
+function open(id){
+ cur=T.find(t=>t.id===id);step=0;
+ const ex=cur.ex.map(a=>`<pre>solution(${a.map(x=>JSON.stringify(x)).join(', ')}) returns ${cur.ref(...a)}</pre>`).join('');
+ const tabs=mock?T.filter(t=>t.set===mock.n).map(t=>`<button data-open="${t.id}"${t===cur?' class="main"':''}>${t.name}</button>`).join(''):'';
+ $('#app').innerHTML=`<div class="row"><button data-home>${mock?'End mock':'All tests'}</button>${tabs}<span id="clock"></span></div>
+ <div class="split"><div><div class="box"><h2 style="margin-top:0">${cur.name}</h2><p>${cur.text}</p>${ex}</div>
+ ${mock?'':`<div class="box"><h3>Walkthrough</h3><p class="mute">Try each step yourself before showing the next.</p><div id="walk"></div><button id="next">Show step 1</button></div>`}</div>
+ <div><div class="row"><label>Language <select id="lang"><option value="js">JavaScript</option><option value="py">Python</option><option value="ts">TypeScript</option><option value="java">Java (not auto-marked)</option><option value="cs">C# (not auto-marked)</option><option value="cpp">C++ (not auto-marked)</option></select></label><button id="reset">Reset code</button></div>
+ <p><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></p>
+ <div class="row"><button id="run">Run examples</button><button class="main" id="submit">Submit answer</button></div><div id="out" aria-live="polite"></div></div></div>`;
+ $('#lang').value=lang;load();tick();scrollTo(0,0);
+}
+const key=()=>`${mock?'mock-':''}code-${cur.id}-${lang}`;
+const drafts={};
+function load(){$('#code').value=drafts[key()]??(mock?null:store.get(key()))??starter(cur)}
+function save(){drafts[key()]=$('#code').value;if(!mock)store.set(key(),$('#code').value)}
+
+function runJS(code,cases,cb){
+ const body=`const logs=[];const console={log:(...a)=>logs.length<20&&logs.push(a.join(' '))};
+ try{const f=new Function('console',code+';return solution')(console);
+ return {res:cases.map(c=>{const a=JSON.parse(JSON.stringify(c)),s=performance.now();try{const v=f(...a);return {v,ms:performance.now()-s}}catch(e){return {err:String(e)}}}),logs}}catch(e){return {fail:String(e),logs}}`;
+ const local=()=>cb(new Function('code','cases',body)(code,cases));
+ try{
+  const url=URL.createObjectURL(new Blob([`onmessage=e=>postMessage((function(code,cases){${body}})(e.data.code,e.data.cases))`]));
+  const w=new Worker(url);
+  const t=setTimeout(()=>{w.terminate();cb({fail:'Stopped after 8 seconds. Look for an endless loop or a slower method than needed.'})},8000);
+  w.onmessage=e=>{clearTimeout(t);w.terminate();cb(e.data)};
+  w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();local()};
+  w.postMessage({code,cases});
+ }catch(e){local()}
+}
+function runPy(code,cases,cb){
+ if(!window.Sk)return cb({fail:'Python could not load. Check your connection and reload, or use JavaScript.'});
+ const logs=[];
+ Sk.configure({__future__:Sk.python3,execLimit:4000,output:s=>logs.length<40&&logs.push(s),read:f=>{if(!Sk.builtinFiles?.files[f])throw'File not found: '+f;return Sk.builtinFiles.files[f]}});
+ try{
+  Sk.execStart=new Date();
+  const fn=Sk.importMainWithBody('<stdin>',false,code,true).tp$getattr(new Sk.builtin.str('solution'));
+  if(!fn)throw'Define a function called solution';
+  const res=cases.map(c=>{const a=c.map(x=>Sk.ffi.remapToPy(x));Sk.execStart=new Date();const s=performance.now();try{const v=Sk.ffi.remapToJs(Sk.misceval.callsimArray(fn,a));return {v,ms:performance.now()-s}}catch(e){return {err:String(e)}}});
+  cb({res,logs});
+ }catch(e){cb({fail:String(e),logs})}
+}
+function go(full){
+ save();const t=cur,out=$('#out');let code=$('#code').value;
+ if(manual()){if(mock&&full)(mock.skip??={})[t.id]=true;out.innerHTML='<div class="box">This page cannot run Java, C# or C++. '+(mock?'This answer will not be marked.':'Compare your code with the model answer at the end of the walkthrough, or switch to JavaScript, TypeScript or Python to have it tested.')+'</div>';return}
+ if(lang==='ts'){if(!window.ts){out.textContent='TypeScript could not load. Reload or use JavaScript.';return}code=ts.transpile(code,{target:99})}
+ const cases=full?[...t.ex,...t.hid,t.big(lang==='py'?30000:60000)]:t.ex;
+ out.innerHTML='<p>Running…</p>';
+ setTimeout(()=>(lang==='py'?runPy:runJS)(code,cases,r=>{
+  if(t!==cur)return;
+  const limit=lang==='py'?2500:500;let pass=0,fast=false;
+  const rows=(r.res||[]).map((x,i)=>{
+   const want=t.ref(...JSON.parse(JSON.stringify(cases[i]))),right=!x.err&&x.v===want,speed=full&&i===cases.length-1;
+   if(speed){fast=right&&x.ms<limit;return `<div class="${fast?'ok':'no'}">Speed test with a large input: ${fast?'passed':right?'correct but too slow':'failed'}</div>`}
+   if(right)pass++;
+   const label=i<t.ex.length?'Example '+(i+1):'Hidden test '+(i-t.ex.length+1);
+   const detail=right||mock||(full&&i>=t.ex.length&&mock)?'':` <span class="mute">expected ${want}, got ${x.err?esc(x.err):esc(JSON.stringify(x.v)??'nothing')}</span>`;
+   return `<div><span class="${right?'ok':'no'}">${label}: ${right?'passed':'failed'}</span>${detail}</div>`});
+  let head='';
+  if(full&&!mock){const score=r.res?Math.round(pass/(cases.length-1)*70+(fast?30:0)):0;head=`<h3>Score ${score}%</h3>`;if(score>+store.get('score-'+t.id))store.set('score-'+t.id,score)}
+  if(full&&mock){delete mock.skip?.[t.id];mock.sc[t.id]=r.res?Math.round(pass/(cases.length-1)*70+(fast?30:0)):0;out.innerHTML='<div class="box">Answer submitted. Results appear when the mock ends.</div>';return}
+  out.innerHTML=`<div class="box">${head}${r.fail?`<div class="no">${esc(r.fail)}</div>`:rows.join('')}${r.logs?.length?`<pre>${esc(r.logs.join('\n'))}</pre>`:''}</div>`;
+ }),30);
+}
+const esc=s=>String(s).replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;');
+function tick(){
+ if(!mock)return;
+ const s=Math.max(0,Math.round((mock.end-Date.now())/1000));
+ $('#clock')&&($('#clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left`);
+ if(!s)finish();
+}
+function finish(){
+ clearInterval(timer);const m=mock;mock=null;
+ const list=T.filter(t=>t.set===m.n),marked=list.filter(t=>!m.skip?.[t.id]),avg=marked.length?Math.round(marked.reduce((a,t)=>a+(m.sc[t.id]||0),0)/marked.length):null;
+ $('#app').innerHTML=`<h1>Mock result: ${avg===null?'not marked':avg+'%'}</h1><p>Only submitted answers count. Open each task to see the walkthrough and try again.</p>`+list.map(t=>`<div class="task"><b>${t.name}: ${m.skip?.[t.id]?'not marked':(m.sc[t.id]??0)+'%'}</b><button data-open="${t.id}">Review</button></div>`).join('')+'<p><button data-home>All tests</button></p>';
+}
+let armed=false;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if($('#code')&&cur)save();
+ if(b.dataset.open)open(b.dataset.open);
+ else if('home'in b.dataset){
+  if(mock){if(!armed){armed=true;b.textContent='Tap again to end';setTimeout(()=>armed=false,3000)}else{armed=false;finish()}}else home()}
+ else if(b.dataset.mock){const n=+b.dataset.mock;Object.keys(drafts).forEach(k=>k.startsWith('mock-')&&delete drafts[k]);mock={n,sc:{},end:Date.now()+SETS[n][1]*60000};open(T.find(t=>t.set===n).id);timer=setInterval(tick,1000)}
+ else if(b.id==='run')go(false);
+ else if(b.id==='submit')go(true);
+ else if(b.id==='reset'){$('#code').value=starter(cur);save()}
+ else if(b.id==='next'){
+  const w=$('#walk');
+  if(step<cur.walk.length){w.insertAdjacentHTML('beforeend',`<div class="step"><b>Step ${step+1}.</b> ${cur.walk[step]}</div>`);step++;b.textContent=step<cur.walk.length?`Show step ${step+1}`:'Show model answer'}
+  else{w.insertAdjacentHTML('beforeend',`<pre>${esc(cur[lang])}</pre><p>${cur.big_o}</p>`);b.remove()}
+  if(b.isConnected)b.style.marginTop='10px';
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='lang'){save();lang=e.target.value;load()}});
+document.addEventListener('input',e=>{if(e.target.id==='code')save()});
+document.addEventListener('keydown',e=>{const c=e.target;if(c.id==='code'&&e.key==='Tab'&&!e.shiftKey){e.preventDefault();c.setRangeText('    ',c.selectionStart,c.selectionEnd,'end');save()}});
+home();
+</script>
+</body>
+</html>
